@@ -1,7 +1,7 @@
 // Service worker : l'appli s'ouvre même sans réseau.
-const V = 'frigo-chef-v1';
+const V = 'frigo-chef-v2';
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'js/app.js', 'js/data.js', 'js/ingredients.js', 'js/recipes.js', 'js/scan.js', 'js/store.js', 'js/translate.js'];
+  'js/app.js', 'js/data.js', 'js/ingredients.js', 'js/recipes.js', 'js/scan.js', 'js/store.js', 'js/translate.js', 'js/ui.js', 'js/cooking.js', 'js/editor.js'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

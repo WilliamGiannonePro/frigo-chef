@@ -3,6 +3,8 @@
 // [nom français, clé anglaise (utilisée pour comparer aux recettes), unité par défaut, synonymes anglais...]
 const RAW = `
 oeuf|egg|pcs|eggs
+jaune d'oeuf|egg yolks|pcs|egg yolk
+blanc d'oeuf|egg whites|pcs|egg white
 lait|milk|ml
 beurre|butter|g|unsalted butter,salted butter
 crème fraîche|cream|ml|double cream,single cream,heavy cream,creme fraiche,sour cream,whipping cream
@@ -13,6 +15,7 @@ fromage râpé|grated cheese|g|cheddar,cheese
 gruyère|gruyere|g|cheese,cheddar
 emmental|emmental|g|cheese,cheddar
 parmesan|parmesan|g|parmesan cheese,parmigiano
+pecorino|pecorino|g|pecorino romano
 mozzarella|mozzarella|g
 cheddar|cheddar|g|cheese
 feta|feta|g|feta cheese
@@ -240,3 +243,61 @@ export const OFF_CATEGORIES = [
   ['en:puff-pastries', 'puff pastry'], ['en:shortcrust-pastries', 'shortcrust pastry'], ['en:pizza-doughs', 'pizza dough'], ['en:tortillas', 'tortillas'],
   ['en:olives', 'olives'], ['en:peanut-butters', 'peanut butter'], ['en:almonds', 'almonds'], ['en:walnuts', 'walnuts'],
 ];
+
+// ---------- Rayons (regroupement du stock) ----------
+export const RAYONS = [
+  { id: 'fl', fr: 'Fruits & légumes', emoji: '🥦' },
+  { id: 'frais', fr: 'Frais & crèmerie', emoji: '🧀' },
+  { id: 'viande', fr: 'Viandes & poissons', emoji: '🥩' },
+  { id: 'feculents', fr: 'Pâtes, riz & féculents', emoji: '🍝' },
+  { id: 'epicerie', fr: 'Épicerie & conserves', emoji: '🥫' },
+  { id: 'epices', fr: 'Épices & herbes sèches', emoji: '🧂' },
+  { id: 'sucre', fr: 'Sucré & pâtisserie', emoji: '🍫' },
+  { id: 'surgele', fr: 'Surgelés', emoji: '🧊' },
+  { id: 'boisson', fr: 'Boissons', emoji: '🍷' },
+  { id: 'autre', fr: 'Autre', emoji: '📦' },
+];
+const R = {
+  frais: 'egg,egg yolks,egg whites,pecorino,milk,butter,cream,yogurt,cheese,grated cheese,gruyere,emmental,parmesan,mozzarella,cheddar,feta,goat cheese,ricotta,mascarpone,cream cheese,ham,bacon,puff pastry,shortcrust pastry,pizza dough,tofu',
+  viande: 'chicken,chicken breast,chicken thighs,beef,steak,minced beef,pork,sausages,chorizo,lamb,turkey,duck,salmon,cod,white fish,prawns,mussels',
+  feculents: 'pasta,spaghetti,tagliatelle,lasagne sheets,noodles,rice,couscous,quinoa,lentils,chickpeas,kidney beans,white beans,bread,breadcrumbs,tortillas',
+  fl: 'potatoes,sweet potato,carrots,onion,shallots,garlic,leek,tomatoes,cherry tomatoes,courgette,aubergine,bell pepper,chilli,cucumber,lettuce,spinach,broccoli,cauliflower,cabbage,mushrooms,peas,green beans,sweetcorn,celery,avocado,pumpkin,butternut squash,beetroot,radishes,asparagus,fennel,ginger,lemon,lime,orange,apple,pear,banana,strawberries,raspberries,blueberries,pineapple,mango,parsley,coriander,basil,mint,chives',
+  epicerie: 'oil,olive oil,vinegar,tomato sauce,tomato puree,chopped tomatoes,stock,stock cube,coconut milk,olives,capers,gherkins,tuna,mustard,ketchup,mayonnaise,soy sauce,worcestershire sauce,water,peanut butter',
+  epices: 'salt,pepper,thyme,rosemary,bay leaf,oregano,mixed herbs,cumin,curry powder,paprika,turmeric,cinnamon,nutmeg,cayenne pepper,vanilla',
+  sucre: 'sugar,brown sugar,icing sugar,honey,baking powder,bicarbonate of soda,yeast,chocolate,cocoa,flour,cornflour,raisins,walnuts,almonds,hazelnuts,peanuts,coconut',
+  boisson: 'white wine,red wine',
+};
+export const RAYON_OF = {};
+for (const [r, list] of Object.entries(R)) for (const k of list.split(',')) RAYON_OF[k] = r;
+
+export const EMOJI = {
+  egg: '🥚', milk: '🥛', butter: '🧈', cheese: '🧀', 'grated cheese': '🧀', parmesan: '🧀', mozzarella: '🧀', bread: '🥖', pasta: '🍝', spaghetti: '🍝',
+  rice: '🍚', noodles: '🍜', chicken: '🍗', 'chicken breast': '🍗', 'chicken thighs': '🍗', beef: '🥩', steak: '🥩', 'minced beef': '🥩', pork: '🥓', bacon: '🥓',
+  ham: '🍖', sausages: '🌭', salmon: '🐟', tuna: '🐟', cod: '🐟', 'white fish': '🐟', prawns: '🦐', potatoes: '🥔', 'sweet potato': '🍠', carrots: '🥕',
+  onion: '🧅', garlic: '🧄', tomatoes: '🍅', 'cherry tomatoes': '🍅', aubergine: '🍆', 'bell pepper': '🫑', chilli: '🌶️', cucumber: '🥒', lettuce: '🥬',
+  spinach: '🥬', broccoli: '🥦', mushrooms: '🍄', sweetcorn: '🌽', avocado: '🥑', lemon: '🍋', lime: '🍋', orange: '🍊', apple: '🍎', pear: '🍐', banana: '🍌',
+  strawberries: '🍓', blueberries: '🫐', pineapple: '🍍', mango: '🥭', coconut: '🥥', peanuts: '🥜', honey: '🍯', chocolate: '🍫', 'white wine': '🍷',
+  'red wine': '🍷', 'olive oil': '🫒', olives: '🫒', salt: '🧂', flour: '🌾', tortillas: '🫓', ginger: '🫚', peas: '🫛', 'coconut milk': '🥥', yogurt: '🥛', cream: '🥛',
+};
+
+// Types de plats et cuisines
+export const DISH_TYPES = [['entree', 'Entrée / accompagnement'], ['plat', 'Plat'], ['dessert', 'Dessert'], ['petitdej', 'Petit-déjeuner']];
+export function dishTypeOf(rec) {
+  if (rec.dishType) return rec.dishType;
+  const c = (rec.category || '').toLowerCase();
+  if (/dessert|sweet|cake|cookie/.test(c)) return 'dessert';
+  if (/breakfast|brunch|morning/.test(c)) return 'petitdej';
+  if (/starter|side|appetizer|salad|soup|antipast|snack|fingerfood/.test(c)) return 'entree';
+  return 'plat';
+}
+export const AREAS_FR = {
+  American: 'Américaine', British: 'Britannique', Canadian: 'Canadienne', Chinese: 'Chinoise', Croatian: 'Croate', Dutch: 'Néerlandaise',
+  Egyptian: 'Égyptienne', Filipino: 'Philippine', French: 'Française', Greek: 'Grecque', Indian: 'Indienne', Irish: 'Irlandaise', Italian: 'Italienne',
+  Jamaican: 'Jamaïcaine', Japanese: 'Japonaise', Kenyan: 'Kényane', Malaysian: 'Malaisienne', Mexican: 'Mexicaine', Moroccan: 'Marocaine',
+  Polish: 'Polonaise', Portuguese: 'Portugaise', Russian: 'Russe', Spanish: 'Espagnole', Thai: 'Thaïlandaise', Tunisian: 'Tunisienne',
+  Turkish: 'Turque', Ukrainian: 'Ukrainienne', Vietnamese: 'Vietnamienne', Algerian: 'Algérienne', Argentinian: 'Argentine', Australian: 'Australienne',
+  Norwegian: 'Norvégienne', 'Saudi Arabian': 'Saoudienne', Slovakian: 'Slovaque', Syrian: 'Syrienne', Uruguayan: 'Uruguayenne', Venezulan: 'Vénézuélienne',
+  Mediterranean: 'Méditerranéenne', 'Middle Eastern': 'Moyen-Orient', European: 'Européenne', Korean: 'Coréenne', German: 'Allemande', Cajun: 'Cajun',
+  Caribbean: 'Caribéenne', 'Latin American': 'Latino-américaine', Nordic: 'Nordique', 'Eastern European': "Europe de l'Est", 'Southern': 'Sud des USA',
+  Perso: 'Mes recettes',
+};

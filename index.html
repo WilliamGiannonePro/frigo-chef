@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
+  <script>try { const t = JSON.parse(localStorage.getItem('frigo-chef-v1') || '{}').theme; if (t && t !== 'auto') document.documentElement.dataset.theme = t; } catch (e) { }</script>
 </head>
 <body>
   <header class="topbar">
@@ -20,19 +21,73 @@
   </header>
 
   <main>
+    <!-- STOCK -->
     <section id="tab-stock" class="tab active">
       <div class="actions">
         <button class="btn primary" id="btn-scan">📷 Scanner</button>
         <button class="btn" id="btn-photo">🥕 Photo</button>
       </div>
       <div class="autocomplete">
-        <input id="quick-add" type="search" placeholder="Ajouter un produit (ex : tomate)…" autocomplete="off">
+        <input id="quick-add" type="search" placeholder="➕ Ajouter un produit (ex : tomate)…" autocomplete="off">
         <ul class="suggestions" id="quick-sugg"></ul>
       </div>
-      <ul class="list" id="stock-list"></ul>
+      <input class="searchbar" id="stock-search" type="search" placeholder="🔍 Chercher dans mon stock…" autocomplete="off">
+      <div id="stock-groups"></div>
       <p class="empty" id="stock-empty">Ton stock est vide.<br>Scanne un produit ou tape son nom ci-dessus.</p>
+      <p class="hint small" id="stock-tip">Astuce : fais glisser un produit vers la gauche pour le supprimer.</p>
     </section>
 
+    <!-- COURSES -->
+    <section id="tab-courses" class="tab">
+      <div class="autocomplete">
+        <input id="shop-add" type="search" placeholder="➕ Ajouter à la liste de courses…" autocomplete="off">
+        <ul class="suggestions" id="shop-sugg"></ul>
+      </div>
+      <ul class="list shop-list" id="shop-list"></ul>
+      <p class="empty" id="shop-empty">Ta liste de courses est vide.<br>Ajoute des produits ici ou depuis une recette (bouton 🛒).</p>
+      <div class="row-btns" id="shop-actions">
+        <button class="btn primary" id="shop-store">🧺 Ranger les cochés dans le stock</button>
+      </div>
+      <div class="row-btns" id="shop-actions2">
+        <button class="btn" id="shop-share">📤 Partager la liste</button>
+        <button class="btn danger" id="shop-clear">🗑 Vider</button>
+      </div>
+    </section>
+
+    <!-- RECETTES -->
+    <section id="tab-recettes" class="tab">
+      <div class="db-status" id="db-status"></div>
+      <button class="btn primary big-cta" id="btn-tonight">🎲 Qu'est-ce que je mange ce soir ?</button>
+      <input class="searchbar" id="r-search" type="search" placeholder="🔍 Chercher une recette (nom, ingrédient…)" autocomplete="off">
+      <div class="filters">
+        <select id="f-view" aria-label="Recettes affichées">
+          <option value="all">📖 Suggestions</option><option value="fav">⭐ Favoris</option>
+          <option value="mine">📝 Mes recettes</option><option value="history">🕑 Déjà faites</option>
+        </select>
+        <select id="f-type" aria-label="Type de plat"><option value="">🍽 Type</option></select>
+        <select id="f-area" aria-label="Cuisine"><option value="">🌍 Cuisine</option></select>
+        <select id="f-time" aria-label="Temps maximum">
+          <option value="0">⏱ Temps</option><option value="20">⏱ ≤ 20 min</option><option value="30">⏱ ≤ 30 min</option>
+          <option value="45">⏱ ≤ 45 min</option><option value="60">⏱ ≤ 1 h</option><option value="90">⏱ ≤ 1 h 30</option>
+        </select>
+        <select id="f-missing" aria-label="Ingrédients manquants">
+          <option value="99">🛒 Manquants</option><option value="0">✅ Que ce que j'ai</option>
+          <option value="1">🛒 ≤ 1 manquant</option><option value="2">🛒 ≤ 2 manquants</option><option value="3">🛒 ≤ 3 manquants</option>
+        </select>
+        <select id="f-diff" aria-label="Difficulté">
+          <option value="3">📶 Difficulté</option><option value="1">📶 Facile</option><option value="2">📶 Facile à moyen</option>
+        </select>
+        <label class="switch"><input type="checkbox" id="f-utensils"> Masquer si ustensile manquant</label>
+      </div>
+      <div class="row-btns">
+        <button class="btn small" id="btn-new-recipe">📝 Créer ma recette</button>
+        <button class="btn small" id="btn-spoon" hidden>🔎 Chercher sur Spoonacular</button>
+      </div>
+      <div class="cards" id="recipe-list"></div>
+      <p class="empty" id="recipe-empty"></p>
+    </section>
+
+    <!-- USTENSILES -->
     <section id="tab-ustensiles" class="tab">
       <p class="hint">Coche ce que tu as dans ta cuisine. Les recettes qui demandent autre chose seront signalées ou masquées.</p>
       <ul class="list checks" id="utensil-list"></ul>
@@ -44,30 +99,14 @@
       <p class="hint small">Le mot anglais sert à repérer l'ustensile dans le texte des recettes.</p>
     </section>
 
-    <section id="tab-recettes" class="tab">
-      <div class="db-status" id="db-status"></div>
-      <div class="filters">
-        <select id="f-time" aria-label="Temps maximum">
-          <option value="0">⏱ Temps</option><option value="20">⏱ ≤ 20 min</option><option value="30">⏱ ≤ 30 min</option>
-          <option value="45">⏱ ≤ 45 min</option><option value="60">⏱ ≤ 1 h</option><option value="90">⏱ ≤ 1 h 30</option>
-        </select>
-        <select id="f-missing" aria-label="Ingrédients manquants">
-          <option value="99">🛒 Manquants</option><option value="0">🛒 Rien ne manque</option>
-          <option value="1">🛒 ≤ 1 manquant</option><option value="2">🛒 ≤ 2 manquants</option><option value="3">🛒 ≤ 3 manquants</option>
-        </select>
-        <select id="f-diff" aria-label="Difficulté">
-          <option value="3">📶 Difficulté</option><option value="1">📶 Facile</option><option value="2">📶 Facile à moyen</option>
-        </select>
-        <label class="switch"><input type="checkbox" id="f-utensils"> Masquer si ustensile manquant</label>
-      </div>
-      <div class="spoon-row" id="spoon-row" hidden>
-        <button class="btn small" id="btn-spoon">🔎 Chercher aussi sur Spoonacular</button>
-      </div>
-      <div class="cards" id="recipe-list"></div>
-      <p class="empty" id="recipe-empty"></p>
-    </section>
-
+    <!-- RÉGLAGES -->
     <section id="tab-reglages" class="tab">
+      <div id="backup-notice"></div>
+      <h2>Apparence</h2>
+      <select id="set-theme">
+        <option value="auto">🌓 Comme le téléphone</option><option value="light">☀️ Clair</option><option value="dark">🌙 Sombre</option>
+      </select>
+
       <h2>Produits de base</h2>
       <p class="hint">Considérés comme toujours disponibles : ils apparaissent dans les recettes mais ne bloquent pas les suggestions.</p>
       <div class="chips" id="staples"></div>
@@ -88,19 +127,23 @@
       <input id="spoon-key" type="text" placeholder="Clé API Spoonacular" autocomplete="off" spellcheck="false">
 
       <h2>Sauvegarde</h2>
-      <p class="hint">Tes données restent sur ton téléphone. Tu peux en faire une copie.</p>
+      <p class="hint" id="backup-info">Tes données restent sur ton téléphone. Fais-en une copie de temps en temps (par exemple vers Google Drive avec « Partager »).</p>
       <div class="actions">
-        <button class="btn" id="btn-export">💾 Exporter</button>
-        <label class="btn">📂 Importer<input type="file" id="import-file" accept="application/json" hidden></label>
+        <button class="btn primary" id="btn-share-backup">📤 Sauvegarder (Drive…)</button>
+        <button class="btn" id="btn-export">💾 Télécharger</button>
+        <label class="btn">📂 Restaurer<input type="file" id="import-file" accept="application/json,.json" hidden></label>
       </div>
       <p class="hint small">Recettes : TheMealDB, Spoonacular · Produits : Open Food Facts · Traduction : traducteur de Chrome ou MyMemory.</p>
     </section>
   </main>
 
+  <div class="timers" id="timers"></div>
+
   <nav class="tabbar">
     <button data-tab="stock" class="active"><span>🧺</span>Stock</button>
-    <button data-tab="ustensiles"><span>🍴</span>Ustensiles</button>
+    <button data-tab="courses"><span>🛒</span>Courses</button>
     <button data-tab="recettes"><span>📖</span>Recettes</button>
+    <button data-tab="ustensiles"><span>🍴</span>Ustensiles</button>
     <button data-tab="reglages"><span>⚙️</span>Réglages</button>
   </nav>
 

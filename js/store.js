@@ -12,6 +12,14 @@ const defaults = () => ({
   showEnglish: false,
   hideImpossible: true,
   barcodes: {},         // cache code-barres -> produit
+  shopping: [],         // {id, name, key, qty, unit, done}
+  favorites: [],        // ids de recettes
+  saved: {},            // recettes Spoonacular gardées (favoris / historique) : id -> recette
+  history: [],          // {id, title, date}
+  myRecipes: [],        // recettes perso
+  theme: 'auto',
+  burst: false,         // scan en rafale
+  lastBackup: 0,
 });
 
 export const state = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}'));

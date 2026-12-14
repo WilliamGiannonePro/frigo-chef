@@ -130,6 +130,11 @@ export function analyze(rec) {
   const score = rec.ingredients.length + rec.steps.length * 1.2 + techCount * 4 + (time > 90 ? 4 : 0);
   const difficulty = score < 18 ? 1 : score < 30 ? 2 : 3;
 
+  // Recettes perso : valeurs saisies à la main
+  if (rec.source === 'Perso') {
+    const r2 = { utensils: rec.utensilsManual || [], time: rec.time || estimated, timeEstimated: !rec.time, difficulty: rec.difficulty || difficulty };
+    analysisCache.set(rec.id, r2); return r2;
+  }
   const res = { utensils, time, timeEstimated: !rec.time, difficulty };
   analysisCache.set(rec.id, res);
   return res;
@@ -166,16 +171,21 @@ export function matchRecipe(rec, stock, staples, persons) {
 }
 
 /** Classe les recettes selon le stock. Renvoie [{rec, match, info, doable}] */
-export function rankRecipes(recipes, st) {
+export function rankRecipes(recipes, st, { includeAll = false } = {}) {
   const owned = ownedUtensils(st.utensils);
+  const lastCooked = new Map();
+  for (const h of st.history) if (!lastCooked.has(h.id)) lastCooked.set(h.id, h.date);
   const out = [];
   for (const rec of recipes) {
     const match = matchRecipe(rec, st.stock, st.staples, st.persons);
-    if (match.have === 0) continue;
+    if (!includeAll && match.have === 0) continue;
     const info = analyze(rec);
     const lacking = info.utensils.filter(u => !owned.has(u));
-    out.push({ rec, match, info, lacking });
+    const cooked = lastCooked.get(rec.id) || 0;
+    const recent = cooked && Date.now() - cooked < 3 * 864e5; // fait il y a moins de 3 jours : relégué
+    out.push({ rec, match, info, lacking, cooked, recent });
   }
-  out.sort((a, b) => a.match.missing - b.match.missing || b.match.ratio - a.match.ratio || a.info.time - b.info.time);
+  out.sort((a, b) => a.recent - b.recent || a.match.missing - b.match.missing || b.match.ratio - a.match.ratio || a.info.time - b.info.time);
   return out;
 }
+export function forgetAnalysis(id) { analysisCache.delete(id); }

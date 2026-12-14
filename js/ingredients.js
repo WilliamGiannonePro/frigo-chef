@@ -39,27 +39,28 @@ const byEn = new Map();
 for (const e of INGREDIENTS) if (!byEn.has(e.en)) byEn.set(e.en, e);
 export function synonymsOf(key) { return byEn.get(key)?.syn || []; }
 
-/** Nom anglais d'ingrédient de recette -> nom français (ou null) */
-const frCache = new Map();
-export function enToFr(name) {
+/** Nom anglais d'ingrédient de recette -> entrée du dictionnaire (ou null) */
+const entryCache = new Map();
+export function entryForRecipeName(name) {
   const n = norm(name);
-  if (frCache.has(n)) return frCache.get(n);
-  let res = null;
-  const exact = INGREDIENTS.find(e => norm(e.en) === n) || INGREDIENTS.find(e => e.syn.some(s => norm(s) === n));
-  if (exact) res = exact.fr;
-  else {
+  if (entryCache.has(n)) return entryCache.get(n);
+  let res = INGREDIENTS.find(e => norm(e.en) === n) || INGREDIENTS.find(e => e.syn.some(s => norm(s) === n))
+    || INGREDIENTS.find(e => norm(e.fr) === n) || null;
+  if (!res) {
     // meilleure correspondance partielle (le plus de mots en commun)
     let best = 0;
     const rt = new Set(coreTokens(name));
     for (const e of INGREDIENTS) {
       const t = coreTokens(e.en);
-      if (t.length && t.every(x => rt.has(x)) && t.length > best) { best = t.length; res = e.fr; }
+      if (t.length && t.every(x => rt.has(x)) && t.length > best) { best = t.length; res = e; }
     }
-    if (res && rt.size > best) res = null; // correspondance trop partielle : on garde l'anglais
+    if (res && rt.size > best) res = null; // correspondance trop partielle
   }
-  frCache.set(n, res);
+  entryCache.set(n, res);
   return res;
 }
+/** Nom anglais d'ingrédient de recette -> nom français (ou null) */
+export const enToFr = name => entryForRecipeName(name)?.fr || null;
 
 /** Suggestions pour la saisie rapide (français ou anglais) */
 export function suggest(q, limit = 8) {
