@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Frigo Chef</title>
+  <meta name="theme-color" content="#e8590c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>🍳 Frigo Chef</h1>
+    <div class="persons" title="Nombre de personnes">
+      <button data-persons="-1" aria-label="Moins de personnes">−</button>
+      <span id="persons-label">2 pers.</span>
+      <button data-persons="1" aria-label="Plus de personnes">+</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-stock" class="tab active">
+      <div class="actions">
+        <button class="btn primary" id="btn-scan">📷 Scanner</button>
+        <button class="btn" id="btn-photo">🥕 Photo</button>
+      </div>
+      <div class="autocomplete">
+        <input id="quick-add" type="search" placeholder="Ajouter un produit (ex : tomate)…" autocomplete="off">
+        <ul class="suggestions" id="quick-sugg"></ul>
+      </div>
+      <ul class="list" id="stock-list"></ul>
+      <p class="empty" id="stock-empty">Ton stock est vide.<br>Scanne un produit ou tape son nom ci-dessus.</p>
+    </section>
+
+    <section id="tab-ustensiles" class="tab">
+      <p class="hint">Coche ce que tu as dans ta cuisine. Les recettes qui demandent autre chose seront signalées ou masquées.</p>
+      <ul class="list checks" id="utensil-list"></ul>
+      <form class="inline-form" id="custom-utensil-form">
+        <input id="custom-utensil-fr" placeholder="Autre ustensile (ex : siphon)" required>
+        <input id="custom-utensil-en" placeholder="Mot anglais (ex : siphon)">
+        <button class="btn">Ajouter</button>
+      </form>
+      <p class="hint small">Le mot anglais sert à repérer l'ustensile dans le texte des recettes.</p>
+    </section>
+
+    <section id="tab-recettes" class="tab">
+      <div class="db-status" id="db-status"></div>
+      <div class="filters">
+        <select id="f-time" aria-label="Temps maximum">
+          <option value="0">⏱ Temps</option><option value="20">⏱ ≤ 20 min</option><option value="30">⏱ ≤ 30 min</option>
+          <option value="45">⏱ ≤ 45 min</option><option value="60">⏱ ≤ 1 h</option><option value="90">⏱ ≤ 1 h 30</option>
+        </select>
+        <select id="f-missing" aria-label="Ingrédients manquants">
+          <option value="99">🛒 Manquants</option><option value="0">🛒 Rien ne manque</option>
+          <option value="1">🛒 ≤ 1 manquant</option><option value="2">🛒 ≤ 2 manquants</option><option value="3">🛒 ≤ 3 manquants</option>
+        </select>
+        <select id="f-diff" aria-label="Difficulté">
+          <option value="3">📶 Difficulté</option><option value="1">📶 Facile</option><option value="2">📶 Facile à moyen</option>
+        </select>
+        <label class="switch"><input type="checkbox" id="f-utensils"> Masquer si ustensile manquant</label>
+      </div>
+      <div class="spoon-row" id="spoon-row" hidden>
+        <button class="btn small" id="btn-spoon">🔎 Chercher aussi sur Spoonacular</button>
+      </div>
+      <div class="cards" id="recipe-list"></div>
+      <p class="empty" id="recipe-empty"></p>
+    </section>
+
+    <section id="tab-reglages" class="tab">
+      <h2>Produits de base</h2>
+      <p class="hint">Considérés comme toujours disponibles : ils apparaissent dans les recettes mais ne bloquent pas les suggestions.</p>
+      <div class="chips" id="staples"></div>
+      <div class="autocomplete">
+        <input id="staple-add" type="search" placeholder="Ajouter un produit de base…" autocomplete="off">
+        <ul class="suggestions" id="staple-sugg"></ul>
+      </div>
+
+      <h2>Langue des recettes</h2>
+      <label class="switch"><input type="checkbox" id="set-english"> Afficher les recettes en anglais (texte original)</label>
+
+      <h2>Base de recettes</h2>
+      <p class="hint" id="db-info"></p>
+      <button class="btn" id="btn-refresh-db">🔄 Mettre à jour les recettes</button>
+
+      <h2>Spoonacular (optionnel)</h2>
+      <p class="hint">Des milliers de recettes en plus, avec temps et portions réels. Crée un compte gratuit sur spoonacular.com/food-api puis colle ta clé API ici (environ 150 requêtes par jour).</p>
+      <input id="spoon-key" type="text" placeholder="Clé API Spoonacular" autocomplete="off" spellcheck="false">
+
+      <h2>Sauvegarde</h2>
+      <p class="hint">Tes données restent sur ton téléphone. Tu peux en faire une copie.</p>
+      <div class="actions">
+        <button class="btn" id="btn-export">💾 Exporter</button>
+        <label class="btn">📂 Importer<input type="file" id="import-file" accept="application/json" hidden></label>
+      </div>
+      <p class="hint small">Recettes : TheMealDB, Spoonacular · Produits : Open Food Facts · Traduction : traducteur de Chrome ou MyMemory.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="stock" class="active"><span>🧺</span>Stock</button>
+    <button data-tab="ustensiles"><span>🍴</span>Ustensiles</button>
+    <button data-tab="recettes"><span>📖</span>Recettes</button>
+    <button data-tab="reglages"><span>⚙️</span>Réglages</button>
+  </nav>
+
+  <div class="sheet-bg" id="sheet-bg" hidden>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+      <button class="sheet-close" id="sheet-close" aria-label="Fermer">✕</button>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
